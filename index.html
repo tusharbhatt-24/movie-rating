@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineMatch — Movie Recommendations | Hollywood · Bollywood · Tollywood · K-Drama</title>
+  <meta name="description" content="Discover movies tailored to your taste from Hollywood, Bollywood, Tollywood, and K-Drama. Powered by AI recommendation algorithms." />
+  <meta name="theme-color" content="#07090f" />
+  <meta property="og:title" content="CineMatch — AI Movie Recommendations" />
+  <meta property="og:description" content="Personalized movie recommendations across Hollywood, Bollywood, Tollywood, and Korean Cinema." />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Sticky Header ─────────────────────────────────────── -->
+  <header role="banner">
+    <div class="header-inner">
+      <!-- Logo -->
+      <a href="#" class="logo" aria-label="CineMatch home">
+        <div class="logo-icon" aria-hidden="true">🎬</div>
+        <div>
+          <div class="logo-text">CineMatch</div>
+          <div class="logo-sub">Hollywood · Bollywood · Tollywood · K-Drama</div>
+        </div>
+      </a>
+
+      <!-- ── Search Bar ─────────────────────────────────────── -->
+      <div class="search-wrapper" role="search">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="search"
+          id="search-input"
+          placeholder="Search title, director, actor, genre…"
+          aria-label="Search movies, directors, actors and genres"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="search-clear" aria-label="Clear search" style="
+          position:absolute;right:12px;top:50%;transform:translateY(-50%);
+          background:none;border:none;color:var(--text-muted);cursor:pointer;
+          font-size:0.9rem;padding:0.2rem;line-height:1;
+          transition:color 0.2s;
+        " title="Clear search">✕</button>
+      </div>
+
+      <!-- Rating Badge -->
+      <div class="rating-badge" id="ratings-count" aria-live="polite">
+        <span>⭐</span> <strong>0</strong> rated
+      </div>
+
+      <!-- API Key Settings -->
+      <button class="api-key-btn" id="api-key-btn" title="Set your TMDB API key for better poster loading" aria-label="TMDB API settings">
+        🔑 API Key
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Hero ──────────────────────────────────────────────── -->
+  <section class="hero" aria-labelledby="hero-heading">
+    <h1 id="hero-heading">
+      Cinema Without<br /><span>Borders</span>
+    </h1>
+    <p>
+      From Hollywood blockbusters to Bollywood classics, Tollywood epics to K-Drama sensations —
+      our AI learns your taste and finds your next obsession.
+    </p>
+    <div class="cta-prompt" role="status" aria-live="polite">
+      🎯 Rate 3+ movies for personalized AI recommendations
+    </div>
+  </section>
+
+  <!-- ── Main Content ───────────────────────────────────────── -->
+  <main id="main-content">
+
+    <!-- Stats Row -->
+    <div class="stats-row" role="region" aria-label="Your stats">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-rated" aria-label="Movies rated">0</div>
+        <div class="stat-label">Movies Rated</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-avg" aria-label="Average rating">—</div>
+        <div class="stat-label">Avg Rating</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-total">95</div>
+        <div class="stat-label">Movies in Library</div>
+      </div>
+    </div>
+
+    <!-- ── Poster load status ───────────────────────────────── -->
+    <div class="poster-status" id="poster-status" aria-live="polite"></div>
+
+    <!-- ── Recommendations ─────────────────────────────────── -->
+    <section id="recommendations-section" aria-labelledby="rec-heading">
+      <div class="section-header">
+        <h2 class="section-title" id="rec-heading">✨ Your Recommendations</h2>
+        <div class="engine-tabs" role="tablist" aria-label="Recommendation engine">
+          <button class="tab-btn active" role="tab" aria-selected="true" data-engine="content" id="tab-content" aria-controls="rec-grid">
+            🧬 Content-Based
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-engine="collaborative" id="tab-collab" aria-controls="rec-grid">
+            👥 Collaborative
+          </button>
+        </div>
+      </div>
+
+      <p id="rec-info" style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem;font-style:italic;"></p>
+      <div class="similar-users-row" id="similar-users" aria-label="Similar users" style="display:none"></div>
+      <div class="recommendations-grid" id="rec-grid" role="tabpanel" aria-labelledby="tab-content"></div>
+    </section>
+
+    <div class="section-divider" aria-hidden="true"></div>
+
+    <!-- ── Movie Catalog ───────────────────────────────────── -->
+    <section aria-labelledby="catalog-heading">
+      <div class="section-header">
+        <h2 class="section-title" id="catalog-heading">🎥 Movie Catalog</h2>
+      </div>
+
+      <!-- Industry Filter -->
+      <div class="industry-filter-wrap" id="industry-filter" role="navigation" aria-label="Filter by industry">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Genre Filter Pills -->
+      <div class="genre-filter-wrap" role="navigation" aria-label="Filter by genre">
+        <div class="genre-pills" id="genre-pills"></div>
+      </div>
+
+      <!-- Result count -->
+      <div class="result-count" id="result-count"></div>
+
+      <!-- Movie Grid -->
+      <div class="movie-grid" id="movie-grid" aria-label="Movie catalog">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Movie Detail Modal ─────────────────────────────────── -->
+  <div
+    id="modal-backdrop"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    aria-hidden="true"
+  >
+    <div class="modal" id="modal">
+      <button class="modal-close" id="modal-close-btn" aria-label="Close dialog">✕</button>
+
+      <!-- Poster -->
+      <div class="modal-poster" id="modal-poster">
+        <span id="modal-poster-emoji" style="position:relative;z-index:2;font-size:5rem;filter:drop-shadow(0 4px 16px rgba(0,0,0,0.6))"></span>
+        <div class="modal-poster-overlay"></div>
+      </div>
+
+      <div class="modal-body">
+        <h2 class="modal-title" id="modal-title"></h2>
+        <div class="modal-meta" id="modal-meta"></div>
+
+        <!-- IMDb Rating -->
+        <div class="imdb-rating" role="status">
+          <div class="imdb-score">
+            <div class="score-value" id="modal-score"></div>
+            <div class="score-label">Rating</div>
+          </div>
+          <div class="imdb-divider" aria-hidden="true"></div>
+          <div class="imdb-votes" id="modal-votes"></div>
+        </div>
+
+        <div class="modal-genres" id="modal-genres"></div>
+        <p class="modal-description" id="modal-description"></p>
+
+        <div class="modal-cast">
+          <h4>Cast</h4>
+          <div class="cast-list" id="modal-cast-list"></div>
+        </div>
+
+        <!-- Star Rating Widget -->
+        <div class="rating-section" aria-label="Rate this movie">
+          <h4>⭐ Your Rating</h4>
+          <div class="rating-stars-large" id="modal-stars" role="group" aria-label="Rate 1 to 5 stars"></div>
+          <div class="rating-label" id="modal-rating-label" aria-live="polite">Click to rate</div>
+          <button class="clear-rating-btn" id="modal-clear-btn" aria-label="Clear rating">
+            🗑️ Clear rating
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Toast Notifications ────────────────────────────────── -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ── API Key Modal ─────────────────────────────────────────── -->
+  <div id="api-key-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="api-modal-title" aria-hidden="true">
+    <div class="modal" style="max-width:480px;padding:2rem;">
+      <button class="modal-close" id="api-modal-close" aria-label="Close API key dialog">✕</button>
+      <h2 id="api-modal-title" style="margin-bottom:0.5rem;font-size:1.3rem;">🔑 TMDB API Key</h2>
+      <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:1.2rem;line-height:1.6;">
+        Get your <strong>free</strong> API key at
+        <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener" style="color:var(--accent);">themoviedb.org/settings/api</a>.
+        Your key is stored only in your browser's localStorage — it never leaves your device.
+      </p>
+      <div style="margin-bottom:1rem;">
+        <label for="api-key-input" style="display:block;font-size:0.8rem;color:var(--text-muted);margin-bottom:0.4rem;">Your TMDB API Key (v3 auth)</label>
+        <input
+          type="text"
+          id="api-key-input"
+          placeholder="e.g. 8265bd1679663a7ea12ac168da84d2e8"
+          style="width:100%;padding:0.65rem 0.9rem;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:var(--text-primary);font-size:0.85rem;font-family:monospace;box-sizing:border-box;"
+          autocomplete="off" spellcheck="false"
+        />
+      </div>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+        <button id="api-key-save" style="flex:1;padding:0.7rem 1.2rem;border-radius:8px;border:none;background:var(--accent);color:#fff;font-weight:600;cursor:pointer;font-size:0.9rem;">Save Key &amp; Reload Posters</button>
+        <button id="api-key-clear" style="padding:0.7rem 1rem;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:var(--text-muted);cursor:pointer;font-size:0.85rem;">Use Default</button>
+      </div>
+      <p id="api-key-status" style="font-size:0.75rem;color:var(--text-muted);margin-top:0.75rem;"></p>
+    </div>
+  </div>
+
+  <!-- ── Scripts (order matters: data → engines → app) ─────── -->
+  <script src="data/movies.js"></script>
+  <script src="data/users.js"></script>
+  <script src="engine/content-based.js"></script>
+  <script src="engine/collaborative.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
